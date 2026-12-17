@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_BASE_URL } from "../../Api/axios";
 import "./About.css";
 
 import { getPages } from "../../Api/api";
@@ -7,7 +8,7 @@ import defaultImage1 from "../../assets/Solarimage/image1.jpg";
 import defaultImage2 from "../../assets/Solarimage/image2.jpg";
 import defaultImage3 from "../../assets/Solarimage/image3.jpg";
 
-const API_URL = "http://localhost:5000";
+const API_URL = API_BASE_URL;
 
 const About = () => {
     const sectionRef = useRef(null);

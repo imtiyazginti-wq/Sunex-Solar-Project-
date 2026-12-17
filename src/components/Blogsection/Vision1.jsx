@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import axios from "axios";
@@ -9,8 +10,9 @@ import a7 from "../../assets/Main/a7.png";
 import w1 from "../../assets/Blogimages/w1.png";
 import w2 from "../../assets/Blogimages/w2.png";
 import w3 from "../../assets/Blogimages/w3.png";
+import { API_BASE_URL } from "../../Api/axios";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${API_BASE_URL}/api`;
 
 const defaultBlogs = [
     {

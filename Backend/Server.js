@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
 // ======================================================
 // TEMPORAL POLYFILL
@@ -137,6 +138,91 @@ app.get("/api/db-test", async (req, res) => {
       success: false,
       message: "Database connection failed",
       error: error.message,
+    });
+  }
+});
+
+// ======================================================
+// TEMPORARY ADMIN PASSWORD RESET
+// REMOVE THIS ROUTE AFTER SUCCESSFUL RESET
+// ======================================================
+
+app.post("/api/temporary-admin-password-reset", async (req, res) => {
+  try {
+    const expectedSecret = process.env.ADMIN_RESET_SECRET;
+    const providedSecret = req.headers["x-admin-reset-secret"];
+
+    if (
+      typeof expectedSecret !== "string" ||
+      !expectedSecret ||
+      typeof providedSecret !== "string" ||
+      !providedSecret
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const expectedBuffer = Buffer.from(expectedSecret);
+    const providedBuffer = Buffer.from(providedSecret);
+
+    if (
+      expectedBuffer.length !== providedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, providedBuffer)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    const { newPassword } = req.body;
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 12 ||
+      Buffer.byteLength(newPassword, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Password must be at least 12 characters and no more than 72 bytes",
+      });
+    }
+
+    const adminEmail = "24034211070@gnu.ac.in";
+
+    const admin = await pool.orm.public.Users.where({
+      email: adminEmail,
+    }).first();
+
+    if (!admin || admin.role !== "admin") {
+      return res.status(404).json({
+        success: false,
+        message: "Admin account not found",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    await pool.orm.public.Users.where({
+      id: admin.id,
+    }).update({
+      password: hashedPassword,
+    });
+
+    return res.json({
+      success: true,
+      message: "Admin password reset successfully",
+      email: adminEmail,
+    });
+  } catch (error) {
+    console.error("ADMIN PASSWORD RESET ERROR:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Password reset failed",
     });
   }
 });
@@ -554,6 +640,7 @@ app.delete(
 // ======================================================
 
 // GET ALL PAGES
+
 app.get("/api/pages", async (req, res) => {
   try {
     const pages = await pool.orm.public.Pages.orderBy((page) =>

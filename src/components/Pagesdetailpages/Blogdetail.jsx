@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "../../Api/axios";
 
 import {
     CalendarDays,
@@ -18,7 +19,7 @@ import "./Blogdetail.css";
 import q1 from "../../assets/Aboutimages/q1.png";
 import a5 from "../../assets/Main/a5.png";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${API_BASE_URL}/api`;
 
 // ======================================================
 // DEFAULT DATA

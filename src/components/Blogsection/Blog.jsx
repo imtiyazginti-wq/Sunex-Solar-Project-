@@ -1,11 +1,13 @@
+
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import "./Blog.css";
 
 import q1 from "../../assets/Aboutimages/q1.png";
 import Vision1 from "../Blogsection/Vision1";
+import { API_BASE_URL } from "../../Api/axios";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${API_BASE_URL}/api`;
 
 const defaultBlogData = {
     title: "Latest Articles",
